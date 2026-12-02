@@ -10,7 +10,11 @@ source:
   sha256: 54378fb9cbeaee72996d3f8761469c43bb7dd2d4b07faec6d29a68277bd91a51
 
 build:
-  number: 0
+  number: 1
+  # Header-only: the installed files are identical on every platform; only the
+  # layout differs (Library\ prefix on Windows), so one noarch variant is built
+  # per OS family (see noarch_platforms in conda-forge.yml).
+  noarch: generic
   script:
     - if: unix
       then:
@@ -23,6 +27,13 @@ build:
         - copy include\BS_thread_pool.hpp "%LIBRARY_INC%"
         - mkdir "%LIBRARY_PREFIX%\share\bshoshany-thread-pool\modules"
         - copy modules\BS.thread_pool.cppm "%LIBRARY_PREFIX%\share\bshoshany-thread-pool\modules"
+
+requirements:
+  run:
+    - if: unix
+      then: __unix
+    - if: win
+      then: __win
 
 tests:
   - package_contents:
